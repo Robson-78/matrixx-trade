@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatrixX Trade - Robô de Trading</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; color: white; padding: 40px 20px; }
+        .header h1 { font-size: 56px; margin-bottom: 10px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .card h3 { color: #666; font-size: 16px; margin-bottom: 10px; }
+        .card .value { font-size: 42px; font-weight: bold; color: #667eea; }
+        .trading-panel {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); }
+        .btn-buy { background: #4caf50; color: white; }
+        .btn-sell { background: #f44336; color: white; }
+        .wallet-section {
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            color: white;
+        }
+        .address {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .social-links a {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 25px;
+            border-radius: 40px;
+            color: white;
+            text-decoration: none;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            display: none;
+        }
+        .resultado.success { background: #e8f5e9; color: #2e7d32; display: block; }
+        .resultado.error { background: #ffebee; color: #c62828; display: block; }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 36px; }
+            .card .value { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 MatrixX Trade</h1>
+            <p>Robô de Trading Automatizado • Pague apenas 25% sobre os lucros</p>
+        </div>
+
+        <div class="stats">
+            <div class="card"><h3>💰 Saldo Disponível</h3><div class="value" id="saldo">R$ 1.000,00</div></div>
+            <div class="card"><h3>📈 Lucro Hoje</h3><div class="value" id="lucroHoje">R$ 0,00</div></div>
+            <div class="card"><h3>🎯 Win Rate</h3><div class="value" id="winRate">0%</div></div>
+        </div>
+
+        <div class="trading-panel">
+            <h2>📊 Simulador de Trading</h2>
+            <button class="btn btn-buy" onclick="simularTrade('buy')">🟢 SIMULAR COMPRA</button>
+            <button class="btn btn-sell" onclick="simularTrade('sell')">🔴 SIMULAR VENDA</button>
+            <div id="resultado" class="resultado"></div>
+        </div>
+
+        <div class="wallet-section">
+            <h3>💰 Sua Carteira (25% dos Lucros)</h3>
+            <div class="address"><strong>USDT BEP20:</strong> 0x460d5a91f52383c4a757edd0683f534a21f3844a</div>
+            <div class="address"><strong>USDT TRC20:</strong> TQVNuYXEibCD98KHUFv1acvrhsZ5t9CwJF</div>
+            <div class="address"><strong>Bitcoin:</strong> 12HmiQnaMph2Cfigj9N4NkcxvrFvGGjAz3</div>
+            <div class="address"><strong>PIX:</strong> robson.robinho1978@gmail.com</div>
+            <div class="info">⚡ Transferência automática ativada (mínimo R$100)</div>
+        </div>
+
+        <div class="social-links">
+            <a href="https://instagram.com/matrixxtrade">📷 Instagram</a>
+            <a href="https://twitter.com/matrixxtrade">🐦 Twitter</a>
+            <a href="https://facebook.com/matrixxtrade">📘 Facebook</a>
+            <a href="https://linkedin.com/company/matrixxtrade">💼 LinkedIn</a>
+        </div>
+    </div>
+
+    <script>
+        let saldo = 1000, lucroHoje = 0, totalTrades = 0, tradesGanhos = 0;
+        const simbolos = ['BTC/USDT', 'ETH/USDT', 'BNB/USDT', 'SOL/USDT'];
+
+        function simularTrade(tipo) {
+            const simbolo = simbolos[Math.floor(Math.random() * simbolos.length)];
+            const valorTrade = Math.floor(Math.random() * 500) + 100;
+            const isLucro = Math.random() > 0.35;
+            totalTrades++;
+
+            if (isLucro) {
+                const taxaAdmin = valorTrade * 0.25;
+                const lucroLiquido = valorTrade - taxaAdmin;
+                saldo += lucroLiquido;
+                lucroHoje += lucroLiquido;
+                tradesGanhos++;
+                mostrarResultado(`✅ TRADE COM LUCRO!<br>📊 ${simbolo}<br>💰 Lucro Bruto: R$ ${valorTrade}<br>🔧 Taxa (25%): R$ ${taxaAdmin.toFixed(2)}<br>🎉 Você recebe: R$ ${lucroLiquido.toFixed(2)}`, 'success');
+                setTimeout(() => {
+                    if (confirm('🎉 Lucro realizado! Compartilhar nas redes sociais?')) compartilharTrade(simbolo, lucroLiquido);
+                }, 500);
+            } else {
+                saldo -= valorTrade;
+                mostrarResultado(`📉 TRADE COM PREJUÍZO<br>📊 ${simbolo}<br>💰 Prejuízo: R$ ${valorTrade}<br>🔧 Sem taxas em prejuízo!`, 'error');
+            }
+            atualizarDisplay();
+        }
+
+        function mostrarResultado(msg, tipo) {
+            const div = document.getElementById('resultado');
+            div.innerHTML = msg;
+            div.className = `resultado ${tipo}`;
+            setTimeout(() => div.className = 'resultado', 5000);
+        }
+
+        function atualizarDisplay() {
+            const winRate = totalTrades > 0 ? (tradesGanhos / totalTrades) * 100 : 0;
+            document.getElementById('saldo').innerHTML = `R$ ${saldo.toFixed(2)}`;
+            document.getElementById('lucroHoje').innerHTML = `R$ ${lucroHoje.toFixed(2)}`;
+            document.getElementById('winRate').innerHTML = `${winRate.toFixed(0)}%`;
+        }
+
+        function compartilharTrade(simbolo, lucro) {
+            const texto = `🎉 Acabei de lucrar R$ ${lucro.toFixed(2)} com ${simbolo} na MatrixX Trade! 🚀\n\n💰 Pague apenas 25% sobre os lucros\n🔗 matrixx-trade.com.br`;
+            if (navigator.share) navigator.share({ title: 'MatrixX Trade', text: texto });
+            else navigator.clipboard.writeText(texto).then(() => alert('✅ Texto copiado! Cole no Instagram/Twitter!'));
+        }
+    </script>
+</body>
+</html>
